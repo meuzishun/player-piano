@@ -17,6 +17,13 @@ function clearFeedback() {
   document.querySelector('.feedback-container').replaceChildren();
 }
 
+function showMessage(text) {
+  const message = document.createElement('p');
+  message.classList.add('feedback-message');
+  message.textContent = text;
+  document.querySelector('.feedback-container').replaceChildren(message);
+}
+
 function listen() {
   events.on('keyPressed', addToAnswer);
 }
@@ -81,6 +88,7 @@ export default {
   setQuestion,
   clearQuestion,
   clearFeedback,
+  showMessage,
   listen,
   ignore,
   addToAnswer,

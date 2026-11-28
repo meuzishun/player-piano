@@ -43,17 +43,25 @@ const computerKeyboardInput = {
     this.tonicContainer = this.tonicKey.element.parentElement;
   },
 
+  // Labels start 3 white keys below the tonic, or at the bottom of the piano
   determineStartingContainer: function () {
-    this.startingContainer =
-      this.tonicContainer.previousSibling.previousSibling.previousSibling;
+    let container = this.tonicContainer;
+    for (let i = 0; i < 3 && container.previousElementSibling; i++) {
+      container = container.previousElementSibling;
+    }
+    this.startingContainer = container;
   },
 
   findAllContainers: function () {
     this.containers = [];
     let currentContainer = this.startingContainer;
     for (let i = 0, l = this.keyCodePairs.length; i < l; i++) {
+      // Stop at the top of the piano rather than pushing null
+      if (!currentContainer) {
+        break;
+      }
       this.containers.push(currentContainer);
-      currentContainer = currentContainer.nextSibling;
+      currentContainer = currentContainer.nextElementSibling;
     }
   },
 
@@ -82,9 +90,8 @@ const computerKeyboardInput = {
   },
 
   clearLabels: function () {
-    this.containers.forEach((container) => {
+    (this.containers || []).forEach((container) => {
       let keys = [...container.children];
-      console.log(keys);
       keys.forEach((key) => {
         key.innerText = '';
       });
@@ -115,19 +122,27 @@ const computerKeyboardInput = {
     this.populateKeyWithText();
   },
 
+  // Called when the tonic changes; only relabel if keyboard mode is on
   reset: function () {
+    if (!computerKeyboardInput.isOn) {
+      return;
+    }
     computerKeyboardInput.clearLabels();
     computerKeyboardInput.emptyLookup();
     computerKeyboardInput.init();
   },
 
+  isOn: false,
+
   on: function () {
+    this.isOn = true;
     this.init();
     document.addEventListener('keydown', pressPianoKey);
     document.addEventListener('keyup', liftPianoKey);
   },
 
   off: function () {
+    this.isOn = false;
     this.clearLabels();
     this.emptyLookup();
     document.removeEventListener('keydown', pressPianoKey);

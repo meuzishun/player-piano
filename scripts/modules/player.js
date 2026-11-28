@@ -5,12 +5,22 @@ const player = {
   melody: null,
   showAnswer: document.querySelector('#show-answer-checkbox'),
   bpm: document.querySelector('#tempo-field'),
+  // Reads the tempo field, clamped to its min/max (falls back to 72 if empty or invalid)
+  readBpm() {
+    const min = +this.bpm.min;
+    const max = +this.bpm.max;
+    const bpm = parseFloat(this.bpm.value);
+    const clamped = Number.isFinite(bpm) ? Math.min(Math.max(bpm, min), max) : 72;
+    this.bpm.value = clamped;
+    return clamped;
+  },
   bpmToMilliseconds() {
+    const bpm = this.readBpm();
     if (this.melody.score.meter === 'simple') {
-      this.beatLength = 60 / +this.bpm.value;
+      this.beatLength = 60 / bpm;
     }
     if (this.melody.score.meter === 'compound') {
-      this.beatLength = 20 / +this.bpm.value;
+      this.beatLength = 20 / bpm;
     }
   },
   schedule() {
@@ -35,6 +45,9 @@ const player = {
     key.silencePitch(now + note.endTime);
   },
   playMelody: function () {
+    if (!this.melody || this.melody.notes.length === 0) {
+      return;
+    }
     const now = this.piano.audioCtx.currentTime;
     this.schedule();
     this.melody.notes.forEach((note) => this.playNote(note, now));

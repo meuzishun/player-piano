@@ -10,7 +10,9 @@ const keyboardButton = document.querySelector('.keyboard-btn');
 const tonicLetter = document.querySelector('#tonic-letter');
 const tonicOctave = document.querySelector('#tonic-octave');
 
-player.piano = new Piano(73, 24);
+// MIDI 24 (C1) to 108 (C8). Melodies span tonic -5 to tonic +12 semitones, and
+// the tonic menus allow MIDI 36-95, so every melody note needs 31-107.
+player.piano = new Piano(85, 24);
 
 newGestureButton.addEventListener('click', () => {
   teacher.ignore();
@@ -18,6 +20,13 @@ newGestureButton.addEventListener('click', () => {
   teacher.clearFeedback();
 
   const melody = new Melody();
+  if (!melody.isValid) {
+    player.melody = null;
+    teacher.showMessage(
+      'No melody fits these settings. Check at least one gesture.'
+    );
+    return;
+  }
   teacher.setQuestion(melody);
   player.melody = melody;
 

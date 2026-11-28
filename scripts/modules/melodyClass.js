@@ -9,8 +9,8 @@ class Melody {
   constructor() {
     score.init();
     this.score = score;
-    composer.gatherGestures();
-    composer.pickRandomGestures();
+    // False when the selected gestures can't form a melody; notes is then empty
+    this.isValid = composer.pickRandomGestures();
     this.gestures = composer.chosenGestures;
     this.createNotes();
     this.tonicize();
