@@ -73,7 +73,7 @@ function addToAnswer(midi) {
 
   if (position >= question.length - 1) {
     ignore();
-    clearQuestion;
+    clearQuestion();
     const wait = setTimeout(() => {
       if (answer.length === 0 || answer.length === question.length) {
         clearFeedback();
