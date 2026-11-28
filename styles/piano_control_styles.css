@@ -204,3 +204,67 @@ div.player-data div.gesture-num-container input {
   /* text-shadow: 0 0 4px rgb(0, 145, 255); */
   text-shadow: 0 0 4px var(--blue-button-lit);
 }
+
+/*
+========= switches (desktop) =============
+Matched Ends, Glued and Show Answer as on/off switches, matching the phone settings panel
+*/
+
+div.player-data div.matched-ends-container,
+div.player-data div.glued-container,
+div.player-data div.show-answer-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+div.player-data input#matched-checkbox,
+div.player-data input#glued-checkbox,
+div.player-data input#show-answer-checkbox {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  width: 2.75rem;
+  height: 1.6rem;
+  padding: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 0.8rem 50%, #e6e6e6 0.55rem, transparent 0.6rem),
+    var(--button-off);
+  cursor: pointer;
+}
+
+div.player-data input#matched-checkbox:checked,
+div.player-data input#glued-checkbox:checked,
+div.player-data input#show-answer-checkbox:checked {
+  background: radial-gradient(circle at calc(100% - 0.8rem) 50%, #ffffff 0.55rem, transparent 0.6rem),
+    var(--blue-button-lit);
+}
+
+/*
+========= meter pills =============
+Simple / Compound as pill buttons (the radio inputs are hidden)
+*/
+
+div.player-data div.meter-container label {
+  display: flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  background-color: var(--button-off);
+  cursor: pointer;
+}
+
+div.player-data div.meter-container label:has(input:checked) {
+  background-color: var(--blue-button-lit);
+  box-shadow: 0 0 5px var(--blue-button-lit);
+}
+
+div.player-data div.meter-container input[type='radio'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
