@@ -138,8 +138,31 @@ class Piano {
     document.addEventListener('pointerup', release);
     document.addEventListener('pointercancel', release);
 
+    // iOS Safari can still double-tap zoom despite touch-action: none, so cancel
+    // the browser's own touch handling. Pointer events fire before these, so
+    // key presses are unaffected. Must be non-passive to allow preventDefault.
+    const cancelTouch = (evt) => evt.preventDefault();
+    this.container.addEventListener('touchstart', cancelTouch, { passive: false });
+    this.container.addEventListener('touchend', cancelTouch, { passive: false });
+
     // Stop long-press from opening a context menu on the keys
     this.container.addEventListener('contextmenu', (evt) => evt.preventDefault());
+  }
+
+  // Marks key pairs outside low..high (MIDI, inclusive) with .out-of-range, plus
+  // one white key of padding on each side. CSS decides whether to hide them
+  // (the phone layout does; the desktop layout shows the full keyboard).
+  setVisibleRange(low, high) {
+    const whiteIndexes = this.pairs.map((pair) => pair.firstElementChild.creator.midi);
+    // Each pair is a white key plus the black key above it, so a pair "covers"
+    // from its white key up to the next pair's white key
+    let first = whiteIndexes.findIndex((midi, i) => (whiteIndexes[i + 1] ?? Infinity) > low);
+    let last = whiteIndexes.findLastIndex((midi) => midi <= high);
+    first = Math.max(first - 1, 0);
+    last = Math.min(last + 1, this.pairs.length - 1);
+    this.pairs.forEach((pair, i) => {
+      pair.classList.toggle('out-of-range', i < first || i > last);
+    });
   }
 
   init() {

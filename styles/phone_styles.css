@@ -1,0 +1,269 @@
+/*
+========= phone styles =============
+Phones are landscape-only: one toolbar row above a keyboard that shows only
+the melody's range around the tonic. Settings open in a full-screen panel.
+Desktop and tablets keep the original layout.
+*/
+
+/* Desktop defaults: the settings panel wrapper doesn't affect the layout, and
+   the phone-only controls are hidden */
+.settings-panel {
+  display: contents;
+}
+
+.settings-btn,
+.settings-header,
+.rotate-notice {
+  display: none;
+}
+
+@keyframes loadingMessagePhone {
+  0%,
+  100% {
+    opacity: 0.15;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* ===== landscape phone ===== */
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  body {
+    display: grid;
+    grid-template-columns: auto auto 1fr auto auto;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'settings tempo feedback nav power'
+      'keys keys keys keys keys';
+    column-gap: 0.75rem;
+    height: 100dvh;
+    padding: 0.25rem max(0.75rem, env(safe-area-inset-right))
+      max(0.5rem, env(safe-area-inset-bottom))
+      max(0.75rem, env(safe-area-inset-left));
+    background-color: var(--piano_color);
+    color: var(--control-text);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Flatten the wrappers so the toolbar pieces become body grid items */
+  .piano-container:not(.hidden),
+  .piano-controls,
+  .transport-container {
+    display: contents;
+  }
+
+  /* Loading screen */
+  .loading-container {
+    grid-area: 1 / 1 / -1 / -1;
+    align-self: center;
+    padding: 0 10%;
+    gap: 1rem;
+  }
+
+  .loading-message {
+    color: var(--control-text);
+    animation-name: loadingMessagePhone;
+  }
+
+  .loading-bar {
+    height: 12px;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* Toolbar */
+  .piano-controls button {
+    font-size: 2rem;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .settings-btn {
+    display: block;
+    grid-area: settings;
+    align-self: center;
+  }
+
+  .tempo-container {
+    grid-area: tempo;
+    align-self: center;
+    white-space: nowrap;
+  }
+
+  .tempo-container label,
+  .tempo-container input {
+    font-size: 1rem;
+  }
+
+  .tempo-container input {
+    width: 3.5em;
+    /* 16px or more stops iOS zooming in on focus */
+    font-size: 16px;
+    padding: 0.35em 0;
+  }
+
+  .feedback-container {
+    grid-area: feedback;
+    align-self: center;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .feedback-container .answer {
+    font-size: 2rem;
+  }
+
+  .feedback-container .feedback-message {
+    font-size: 0.9rem;
+    padding: 0;
+  }
+
+  .navigation {
+    grid-area: nav;
+    align-self: center;
+    gap: 0.75rem;
+  }
+
+  .power-controls {
+    grid-area: power;
+    align-self: center;
+  }
+
+  /* Hardware volume buttons replace the slider; the computer keyboard
+     toggle doesn't apply to touch screens */
+  .volume-slider,
+  .other-data {
+    display: none;
+  }
+
+  /* Keyboard fills the rest of the screen, showing only the melody's range */
+  .keyboard-container {
+    grid-area: keys;
+    width: auto;
+    height: auto;
+    margin: 0.25rem 0 0;
+    overflow: hidden;
+    border-radius: 4px;
+  }
+
+  .key-pair-container.out-of-range {
+    display: none;
+  }
+
+  /* Settings panel */
+  .settings-panel {
+    display: none;
+  }
+
+  body.settings-open .settings-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 1rem 2rem;
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    overflow-y: auto;
+    padding: 0.75rem max(1rem, env(safe-area-inset-right))
+      max(1rem, env(safe-area-inset-bottom))
+      max(1rem, env(safe-area-inset-left));
+    background-color: var(--piano_color);
+    color: var(--control-text);
+  }
+
+  .settings-header {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .settings-header h2 {
+    font-size: 1.25rem;
+  }
+
+  .piano-controls button.settings-close {
+    font-size: 1rem;
+    color: var(--control-text);
+    background-color: var(--button-off);
+    border-radius: 6px;
+    padding: 0 1.25rem;
+  }
+
+  .settings-panel div.gesture-choices {
+    flex: 1 1 280px;
+    grid-template-rows: none;
+    grid-auto-rows: 2.5rem;
+  }
+
+  .settings-panel div.gesture-choice label {
+    display: block;
+    height: 100%;
+  }
+
+  .settings-panel div.gesture-choice label::before {
+    display: block;
+    border-radius: 6px;
+  }
+
+  .settings-panel .player-data {
+    flex: 1 1 280px;
+    align-content: start;
+    row-gap: 0.5rem;
+  }
+
+  .settings-panel .meter-container label {
+    white-space: nowrap;
+  }
+
+  /* Bigger tap targets for the remaining checkboxes and radios */
+  .settings-panel .player-data input[type='checkbox'],
+  .settings-panel .player-data input[type='radio'] {
+    width: 1.4rem;
+    height: 1.4rem;
+    vertical-align: middle;
+  }
+
+  .settings-panel .player-data select,
+  .settings-panel .player-data input[type='number'] {
+    font-size: 16px;
+    padding: 0.35em 0.25em;
+  }
+}
+
+/* ===== portrait phone: ask to rotate ===== */
+@media (pointer: coarse) and (orientation: portrait) and (max-width: 500px) {
+  /* Hide the (still loading) app so its desktop layout can't widen the page */
+  body > *:not(.rotate-notice) {
+    display: none;
+  }
+
+  html,
+  body {
+    overflow: hidden;
+  }
+
+  .rotate-notice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    padding: 2rem;
+    text-align: center;
+    font-size: 1.4rem;
+    background-color: var(--piano_color);
+    color: var(--control-text);
+  }
+}

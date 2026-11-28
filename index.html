@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Player Piano</title>
     <link
       rel="stylesheet"
@@ -16,10 +16,14 @@
     <link rel="stylesheet" href="styles/player_data_styles.css" />
     <link rel="stylesheet" href="styles/feedback_styles.css" />
     <link rel="stylesheet" href="styles/loading_styles.css" />
+    <link rel="stylesheet" href="styles/phone_styles.css" />
     <script src="scripts/awesome-fonts.js"></script>
     <script type="module" src="scripts/main.js"></script>
   </head>
   <body>
+    <div class="rotate-notice">
+      <p>Rotate your phone to landscape to play.</p>
+    </div>
     <div class="loading-container">
       <h1 class="loading-message">Loading Audio...</h1>
       <div class="loading-bar">
@@ -28,6 +32,14 @@
     </div>
     <div class="piano-container hidden">
       <div class="piano-controls">
+        <button name="settings" class="settings-btn" aria-label="Settings">
+          <i class="fas fa-cog"></i>
+        </button>
+        <div class="settings-panel">
+          <div class="settings-header">
+            <h2>Settings</h2>
+            <button name="settings-close" class="settings-close">Done</button>
+          </div>
         <div class="gesture-choices">
           <div class="mode-labels">
             <p>Major</p>
@@ -226,7 +238,7 @@
         </div>
         <div class="player-data">
           <div class="tonic-container">
-            <label for="tonic" class="tonic-label">Tonic</label>
+            <label for="tonic-letter" class="tonic-label">Tonic</label>
             <select name="tonic-letter" id="tonic-letter">
               <option value="9">A</option>
               <option value="10">A#/Bb</option>
@@ -299,14 +311,14 @@
           <div class="matched-ends-container">
             <!-- TODO: Give more options for choices... matched ends is one.  What about matched starts?  No repeats? -->
             <input type="checkbox" name="matched-ends" id="matched-checkbox" />
-            <label for="matched-ends" class="matched-ends-label"
+            <label for="matched-checkbox" class="matched-ends-label"
               >Matched Ends</label
             >
           </div>
           <div class="glued-container">
             <!-- TODO: Should only be accessible if dropdown above has matched-ends selected -->
             <input type="checkbox" name="glued" id="glued-checkbox" />
-            <label for="glued" class="glued-label">Glued</label>
+            <label for="glued-checkbox" class="glued-label">Glued</label>
           </div>
           <div class="show-answer-container">
             <input
@@ -314,10 +326,11 @@
               name="show-answer"
               id="show-answer-checkbox"
             />
-            <label for="show-answer" class="show-answer-label"
+            <label for="show-answer-checkbox" class="show-answer-label"
               >Show Answer</label
             >
           </div>
+        </div>
         </div>
         <div class="other-data">
           <!-- <label for="settings">Settings</label>
@@ -329,7 +342,7 @@
         </div>
         <div class="transport-container">
           <div class="tempo-container">
-            <label for="tempo" class="tempo-label">Tempo:</label>
+            <label for="tempo-field" class="tempo-label">Tempo:</label>
             <input
               type="number"
               name="tempo"
