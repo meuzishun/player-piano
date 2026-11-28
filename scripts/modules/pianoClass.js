@@ -68,33 +68,78 @@ class Piano {
     });
   }
 
-  mouseDown(evt) {
-    evt.currentTarget.creator.pressedKey();
+  // Finds the piano Key under a screen point (black keys sit on top of white keys)
+  keyAtPoint(x, y) {
+    const element = document.elementFromPoint(x, y);
+    const keyElement = element && element.closest('.key');
+    if (!keyElement || !this.container.contains(keyElement)) {
+      return null;
+    }
+    return keyElement.creator;
   }
 
-  mouseUp(evt) {
-    evt.currentTarget.creator.liftedKey();
+  // True if any active pointer other than pointerId is holding key
+  isHeldByOtherPointer(key, pointerId) {
+    for (const [id, heldKey] of this.activePointers) {
+      if (id !== pointerId && heldKey === key) {
+        return true;
+      }
+    }
+    return false;
   }
 
-  addMouseControl() {
-    const keys = Object.values(this.keys);
-    keys.forEach((key) => {
-      key.element.addEventListener('mousedown', this.mouseDown);
+  // Moves pointerId from whatever key it holds to newKey (null = no key)
+  movePointerTo(pointerId, newKey) {
+    const oldKey = this.activePointers.get(pointerId) || null;
+    if (oldKey === newKey) {
+      return;
+    }
+
+    if (newKey) {
+      this.activePointers.set(pointerId, newKey);
+    } else {
+      this.activePointers.delete(pointerId);
+    }
+
+    if (oldKey && !this.isHeldByOtherPointer(oldKey, pointerId)) {
+      oldKey.liftedKey();
+    }
+    if (newKey && !this.isHeldByOtherPointer(newKey, pointerId)) {
+      newKey.pressedKey();
+    }
+  }
+
+  // Mouse, touch and pen input. Each pointer (finger) is tracked separately, so
+  // chords work and sliding a finger across the keys plays each key in turn.
+  addPointerControl() {
+    this.activePointers = new Map();
+
+    this.container.addEventListener('pointerdown', (evt) => {
+      if (evt.pointerType === 'mouse' && evt.button !== 0) {
+        return;
+      }
+      evt.preventDefault();
+      // Touch pointers are implicitly captured by the element first touched;
+      // release so the pointer can slide onto other keys
+      if (evt.target.hasPointerCapture(evt.pointerId)) {
+        evt.target.releasePointerCapture(evt.pointerId);
+      }
+      this.movePointerTo(evt.pointerId, this.keyAtPoint(evt.clientX, evt.clientY));
     });
-    this.container.addEventListener('mousedown', () => {
-      keys.forEach((key) => {
-        key.element.addEventListener('mouseup', this.mouseUp);
-        key.element.addEventListener('mouseenter', this.mouseDown);
-        key.element.addEventListener('mouseleave', this.mouseUp);
-      });
+
+    document.addEventListener('pointermove', (evt) => {
+      if (!this.activePointers.has(evt.pointerId)) {
+        return;
+      }
+      this.movePointerTo(evt.pointerId, this.keyAtPoint(evt.clientX, evt.clientY));
     });
-    document.addEventListener('mouseup', () => {
-      keys.forEach((key) => {
-        key.element.removeEventListener('mouseup', this.mouseUp);
-        key.element.removeEventListener('mouseenter', this.mouseDown);
-        key.element.removeEventListener('mouseleave', this.mouseUp);
-      });
-    });
+
+    const release = (evt) => this.movePointerTo(evt.pointerId, null);
+    document.addEventListener('pointerup', release);
+    document.addEventListener('pointercancel', release);
+
+    // Stop long-press from opening a context menu on the keys
+    this.container.addEventListener('contextmenu', (evt) => evt.preventDefault());
   }
 
   init() {
@@ -102,7 +147,7 @@ class Piano {
     this.buildMasterGain();
     this.buildKeys();
     this.addKeys();
-    this.addMouseControl();
+    this.addPointerControl();
     document
       .querySelector(':root')
       .style.setProperty('--num_of_keyContainers', this.pairs.length);

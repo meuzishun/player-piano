@@ -75,6 +75,9 @@ class Key {
   }
 
   silencePitch(stopTime) {
+    if (!this.tone) {
+      return;
+    }
     this.tone.stop(stopTime || this.piano.audioCtx.currentTime);
     this.tone = null;
   }
