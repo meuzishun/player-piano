@@ -5,7 +5,7 @@ class Key {
   constructor(midi, piano) {
     this.midi = midi;
     this.piano = piano;
-    this.filePath = `audio/${this.midi}.mp3`;
+    this.filePath = `audio/short/${this.midi}.mp3`;
     this.setPitchClass();
     this.setKeyColor();
     this.loadSample();
@@ -75,6 +75,9 @@ class Key {
   }
 
   silencePitch(stopTime) {
+    if (!this.tone) {
+      return;
+    }
     this.tone.stop(stopTime || this.piano.audioCtx.currentTime);
     this.tone = null;
   }

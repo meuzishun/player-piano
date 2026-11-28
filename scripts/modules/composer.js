@@ -2,6 +2,8 @@
 // TODO: Give more options for choices... matched ends is one.  What about matched starts?  No repeats?
 import { pitchSequences } from './sequences.js';
 
+const MAX_GESTURES = 8;
+
 const composer = {
   gestureBoxes: document.querySelectorAll('.gesture-box'),
   numberOfGestures: document.querySelector('#gesture-num'),
@@ -15,46 +17,70 @@ const composer = {
       }
     });
   },
+  readNumberOfGestures: function () {
+    const n = parseInt(this.numberOfGestures.value, 10);
+    const clamped = Number.isNaN(n) ? 1 : Math.min(Math.max(n, 1), MAX_GESTURES);
+    this.numberOfGestures.value = clamped;
+    return clamped;
+  },
   pickRandomGesture: function (pool) {
     let len = pool.length;
     let randomIndex = Math.floor(Math.random() * len);
     return pool[randomIndex];
   },
-  findMatches: function (given, pool) {
-    let lastIndex = given.length - 1;
-    return pool.filter((gesture) => gesture[0] === given[lastIndex]);
+  // Gestures allowed to follow a gesture ending on lastPitch
+  // (null lastPitch = first gesture, anything goes)
+  candidatesAfter: function (lastPitch, matched) {
+    if (lastPitch === null) {
+      return this.possibleGestures;
+    }
+    return this.possibleGestures.filter((gesture) =>
+      matched ? gesture[0] === lastPitch : gesture[0] !== lastPitch
+    );
   },
-  findMismatches: function (given, pool) {
-    let lastIndex = given.length - 1;
-    return pool.filter((gesture) => gesture[0] !== given[lastIndex]);
-  },
+  // Picks gestures one at a time, only choosing a gesture if a full chain of the
+  // requested length can still be completed after it. Returns false if the
+  // selected gestures can't make a chain that long (e.g. none checked, or
+  // "Matched Ends" with gestures whose ends never meet).
   pickRandomGestures: function () {
     this.gatherGestures();
-    let numberOfGestures = this.numberOfGestures.value;
+    const numberOfGestures = this.readNumberOfGestures();
+    const matched = this.matchedBox.checked;
     this.chosenGestures = [];
-    for (let i = 0; i < numberOfGestures; i++) {
-      if (i === 0) {
-        const choice = this.pickRandomGesture(this.possibleGestures);
-        this.chosenGestures.push(choice);
+
+    // canFinish(lastPitch, remaining): can `remaining` more gestures follow?
+    const memo = new Map();
+    const canFinish = (lastPitch, remaining) => {
+      if (remaining === 0) {
+        return true;
       }
-      if (i > 0) {
-        const choicesLen = this.chosenGestures.length;
-        const lastChoice = this.chosenGestures[choicesLen - 1];
-        let filteredChoices;
-        if (this.matchedBox.checked) {
-          filteredChoices = this.findMatches(lastChoice, this.possibleGestures);
-        }
-        if (!this.matchedBox.checked) {
-          filteredChoices = this.findMismatches(
-            lastChoice,
-            this.possibleGestures
-          );
-        }
-        const choice = this.pickRandomGesture(filteredChoices);
-        this.chosenGestures.push(choice);
+      const memoKey = `${lastPitch}:${remaining}`;
+      if (!memo.has(memoKey)) {
+        memo.set(
+          memoKey,
+          this.candidatesAfter(lastPitch, matched).some((gesture) =>
+            canFinish(gesture.at(-1), remaining - 1)
+          )
+        );
       }
+      return memo.get(memoKey);
+    };
+
+    let lastPitch = null;
+    for (let remaining = numberOfGestures; remaining > 0; remaining--) {
+      const viable = this.candidatesAfter(lastPitch, matched).filter(
+        (gesture) => canFinish(gesture.at(-1), remaining - 1)
+      );
+      if (viable.length === 0) {
+        this.chosenGestures = [];
+        return false;
+      }
+      const choice = this.pickRandomGesture(viable);
+      this.chosenGestures.push(choice);
+      lastPitch = choice.at(-1);
     }
+    return true;
   },
 };
 
-export { composer };
+export { composer, MAX_GESTURES };

@@ -17,6 +17,13 @@ function clearFeedback() {
   document.querySelector('.feedback-container').replaceChildren();
 }
 
+function showMessage(text) {
+  const message = document.createElement('p');
+  message.classList.add('feedback-message');
+  message.textContent = text;
+  document.querySelector('.feedback-container').replaceChildren(message);
+}
+
 function listen() {
   events.on('keyPressed', addToAnswer);
 }
@@ -66,7 +73,7 @@ function addToAnswer(midi) {
 
   if (position >= question.length - 1) {
     ignore();
-    clearQuestion;
+    clearQuestion();
     const wait = setTimeout(() => {
       if (answer.length === 0 || answer.length === question.length) {
         clearFeedback();
@@ -81,6 +88,7 @@ export default {
   setQuestion,
   clearQuestion,
   clearFeedback,
+  showMessage,
   listen,
   ignore,
   addToAnswer,

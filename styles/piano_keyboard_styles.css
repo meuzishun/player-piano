@@ -9,6 +9,12 @@
   display: flex;
   flex-direction: row;
   align-items: stretch;
+  /* Keys handle touch themselves: no scrolling, zooming or text selection */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .key-pair-container {
